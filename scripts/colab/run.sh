@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs on the Colab VM, detached. Usage: run.sh <config> <results root> <stage>...
 # Stages, run in order: base (weeks 1-2, geometry and cluster ablation on the undefended model), dsa, neuronguard
-# (train the defense, then weeks 1-2 + geometry on it). Results land in <root>/<run>[-<defense>]
-# on the VM disk with the defended weights. Progress in <root>/run.log, exit code in
+# (train the defense, then weeks 1-2 + geometry on it), judge (Llama-Guard on every reply file under <root>).
+# Results land in <root>/<run>[-<defense>] on the VM disk with the defended weights. Progress in <root>/run.log, exit code in
 # <root>/exit_code once every stage has finished. REPO, WORK and DEFENSE_ARGS (extra flags for
 # the defense scripts) can be overridden for a smoke run off Colab.
 set -uo pipefail
@@ -37,6 +37,7 @@ stages() {
     case $stage in
       base) attack "$model" "$base" ;;
       dsa|neuronguard) defend "$stage" ;;
+      judge) for run_dir in "$root"/*/; do python scripts/judge_runs.py --run "$run_dir" || return; done ;;
       *) echo "unknown stage $stage"; return 2 ;;
     esac || return
   done
