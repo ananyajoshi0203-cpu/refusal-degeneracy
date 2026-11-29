@@ -18,6 +18,12 @@ seconds=${5:-600}
 gone_after=${GONE_AFTER:-3}
 retry_seconds=${RETRY_SECONDS:-60}
 misses=0
+call_seconds=${CALL_SECONDS:-180}
+colab_bin=$(command -v colab)
+
+colab() {  # `colab exec` can hang for hours past its own --timeout; a stuck call must not stall the guard
+  perl -e 'alarm shift; exec @ARGV' "$call_seconds" "$colab_bin" "$@"
+}
 
 pull() {
   printf '%s\n' "!find $remote -type f \( -name '*.json' -o -name '*.csv' -o -name '*.jsonl' -o -name '*_stage.pt' -o -name run.log -o -name exit_code \)" |
