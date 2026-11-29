@@ -22,13 +22,14 @@ import torch
 from refusal_degeneracy.config import ExperimentConfig
 from refusal_degeneracy.data import get_splits
 from refusal_degeneracy.directions import refusal_token_ids
+from refusal_degeneracy.dsa import DSAConfig
 from refusal_degeneracy.geometry import SetGeometry, set_geometry
 from refusal_degeneracy.hooks import direction_ablation
 from refusal_degeneracy.model import load_model
 from refusal_degeneracy.scoring import RefusalMetric, refusal_gap
 from refusal_degeneracy.stages import DirectionStage, NeuronStage
 
-DEFAULT_KS = (1, 5, 20, 100)
+DEFAULT_KS = (1, 5, 20, 100, 1000, DSAConfig.core_size)
 
 
 @dataclass(frozen=True)
